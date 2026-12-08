@@ -1,0 +1,50 @@
+name: Protocol conformance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Lost-and-Fonds/plugin-api
+          ref: b33c7d9cc9ec0c7cd609aff2900c3652f379d323
+          path: plugin-api-ci
+          persist-credentials: false
+      - uses: bytecodealliance/actions/wasm-tools/setup@9152e710e9f7182e4c29ad218e4f335a7b203613 # v1
+        with:
+          version: "1.225.0"
+      - run: python3 tools/generate.py --api plugin-api-ci --check
+      - name: Verify regeneration catches a changed output
+        run: |
+          cp src/generated.rs "$RUNNER_TEMP/generated.rs"
+          trap 'cp "$RUNNER_TEMP/generated.rs" src/generated.rs' EXIT
+          echo '// deliberately stale output' >> src/generated.rs
+          if python3 tools/generate.py --api plugin-api-ci --check 2>"$RUNNER_TEMP/generate.err"; then
+            exit 1
+          fi
+          grep -F 'Generated artifact differs: src/generated.rs' "$RUNNER_TEMP/generate.err"
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked --all-targets
+      - run: cargo test --locked --doc
+      - run: python3 tests/expectations_peer.py
+      - name: Build and test from the packaged source
+        run: |
+          cargo package --locked --list
+          cargo package --locked
+          tar -xf target/package/stashd-protocol-*.crate -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"/stashd-protocol-*
+          cargo test --locked
