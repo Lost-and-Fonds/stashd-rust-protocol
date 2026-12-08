@@ -182,6 +182,14 @@ fn frame_count_and_integer_lexemes_are_checked() {
         );
     }
     assert!(rpc::decode::<FiniteF64>(b"1e9999").is_err());
+    assert!(rpc::decode::<FiniteF64>(br#""0.1""#).is_err());
+    assert_eq!(
+        rpc::decode::<FiniteF64>(b"1.0000000000000002")
+            .unwrap()
+            .get()
+            .to_bits(),
+        1.0_f64.to_bits() + 1
+    );
     assert!(rpc::validate_json(br#"[1e9999,{"$serde_json::private::Number":"literal"}]"#).is_ok());
     assert!(rpc::validate_json(br#"{"a":0,"\u0061":1}"#).is_err());
     let message = br#"{"protocol":1,"kind":"response","id":"1","invocation":"test","result":null}"#;

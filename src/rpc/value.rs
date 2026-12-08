@@ -203,8 +203,11 @@ impl FiniteF64 {
 
 impl Decode for FiniteF64 {
     fn read(raw: &RawValue) -> Result<Self, DecodeError> {
-        let value = serde_json::from_str(raw.get())?;
-        Self::new(value).ok_or_else(|| DecodeError::invalid("Expected finite WIT f64"))
+        raw.get()
+            .parse()
+            .ok()
+            .and_then(Self::new)
+            .ok_or_else(|| DecodeError::invalid("Expected finite WIT f64"))
     }
 }
 
