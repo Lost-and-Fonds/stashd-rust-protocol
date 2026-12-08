@@ -1,0 +1,13 @@
+[package]
+name = "stashd-protocol"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Canonical Stashd Plugin API types and native RPC v1 codecs"
+license = "MIT"
+repository = "https://github.com/Lost-and-Fonds/stashd-rust-protocol"
+include = ["/src", "/tests", "/examples", "/README.md", "/LICENSE", "/NOTICE.md"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["arbitrary_precision", "raw_value"] }
