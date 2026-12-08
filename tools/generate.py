@@ -39,7 +39,7 @@ def rust_type(typ):
                 "bool": "bool", "string": "String",
                 "u8": "u8", "u16": "u16", "u32": "u32", "u64": "DecimalU64",
                 "s8": "i8", "s16": "i16", "s32": "i32", "s64": "DecimalI64",
-                "f32": "FiniteF32", "f64": "FiniteF64",
+                "f64": "FiniteF64",
             }[typ["name"]]
         case "named":
             return pascal(typ["name"])
@@ -235,7 +235,7 @@ def main():
         parser.error(f"Plugin API checkout must be at {API_REVISION}")
     if command("git", "-C", api, "status", "--porcelain", "--", "wit", "schema", "tools", "protocol"):
         parser.error("Plugin API inputs must be clean")
-    if command("wasm-tools", "--version") != WASM_TOOLS_VERSION:
+    if command("wasm-tools", "--version").split()[:2] != WASM_TOOLS_VERSION.split():
         parser.error(f"Expected {WASM_TOOLS_VERSION}")
     with tempfile.TemporaryDirectory() as directory:
         output = Path(directory)
